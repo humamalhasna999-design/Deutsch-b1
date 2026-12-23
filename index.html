@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deutsch B1 Sprechtrainer</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      padding: 14px; line-height: 1.6;
+    }
+    .container { max-width: 720px; margin: 0 auto; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 16px;
+      background: var(--card); padding: 14px; border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 1.25rem; color: #60a5fa; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      flex: 1; padding: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); border-radius: 10px;
+      cursor: pointer; font-weight: 600; font-size: 0.95rem;
+    }
+    .tab-btn.active { background: var(--primary); border-color: var(--primary); }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-bottom: 14px;
+    }
+    .filters {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;
+    }
+    select, input, textarea {
+      width: 100%; padding: 10px; border-radius: 10px;
+      border: 1px solid var(--border); background: #0f172a;
+      color: var(--text); font-size: 0.95rem;
+    }
+    .de-box {
+      background: #0f172a; padding: 16px; border-radius: 12px;
+      border-right: 4px solid var(--primary); margin: 12px 0;
+      direction: ltr; text-align: left;
+    }
+    .de-question { font-size: 1.2rem; font-weight: 700; color: #fff; margin: 0 0 6px; }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 0.78rem; background: var(--card-2); color: #cbd5e1;
+      margin-right: 6px;
+    }
+    .ar-trans {
+      color: #cbd5e1; font-size: 0.95rem; margin-top: 8px;
+      padding-top: 8px; border-top: 1px dashed var(--border);
+      display: none; direction: rtl; text-align: right;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    button {
+      padding: 10px 14px; border: none; border-radius: 10px;
+      cursor: pointer; font-weight: 600; font-size: 0.9rem;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--card-2); color: var(--text);
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #052e16; }
+    .btn-warning { background: var(--warning); color: #451a03; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .status {
+      font-size: 0.85rem; color: #93c5fd; margin: 6px 0; min-height: 20px;
+    }
+    .feedback {
+      background: #0f172a; border-radius: 12px; padding: 12px;
+      margin-top: 12px; border: 1px solid var(--border); display: none;
+    }
+    .sample-ans {
+      direction: ltr; text-align: left; color: #34d399;
+      background: rgba(16, 185, 129, 0.1); padding: 10px;
+      border-radius: 8px; margin-top: 8px; font-size: 0.95rem;
+    }
+    .nav-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .review-item {
+      background: #0f172a; padding: 12px; border-radius: 10px;
+      margin-bottom: 10px; border: 1px solid var(--border);
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>🇩🇪 Deutsch B1 Sprechtrainer</h1>
+      <small style="color: var(--muted);">تدريب المحادثة الألمانية B1 — مستقل وآمن</small>
+    </div>
+    <div style="font-size:0.85rem; color:#34d399;" id="progressBadge">المحفوظ: 0</div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tabTrainBtn">🎙️ التدريب</button>
+    <button class="tab-btn" id="tabReviewBtn">📅 مراجعة الأمس واليوم</button>
+    <button class="tab-btn" id="tabSyncBtn">🔄 نقل التقدم</button>
+  </div>
+
+  <!-- قسم التدريب -->
+  <div id="trainSection">
+    <div class="card">
+      <div class="filters">
+        <select id="levelFilter">
+          <option value="ALL">كل المستويات (B1)</option>
+          <option value="B1.1">B1.1 (أساسي)</option>
+          <option value="B1.2">B1.2 (متوسط)</option>
+          <option value="B1.3">B1.3 (متقدم)</option>
+        </select>
+        <select id="topicFilter">
+          <option value="ALL">كل المواضيع</option>
+        </select>
+      </div>
+
+      <div class="filters">
+        <select id="speedSelect">
+          <option value="1.0">السرعة: طبيعية (1.0x)</option>
+          <option value="0.85">السرعة: بطيئة (0.85x)</option>
+          <option value="0.7">السرعة: بطيئة جداً (0.7x)</option>
+          <option value="1.15">السرعة: سريعة (1.15x)</option>
+        </select>
+        <select id="voiceSelect">
+          <option value="auto">الصوت: تلقائي (ألماني)</option>
+        </select>
+      </div>
+
+      <div class="de-box">
+        <div style="margin-bottom:8px;">
+          <span class="badge" id="qCounter">1 / 1</span>
+          <span class="badge" id="qLevel">B1.1</span>
+          <span class="badge" id="qTopic">Alltag</span>
+        </div>
+        <p class="de-question" id="questionText">Wie verbringen Sie normalerweise Ihr Wochenende?</p>
+        <div class="ar-trans" id="arabicTrans">كيف تقضي عطلة نهاية الأسبوع عادةً؟</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" id="speakBtn">🔊 استمع للسؤال</button>
+        <button id="toggleArBtn">👁️ إظهار الترجمة</button>
+        <button class="btn-warning" id="recordBtn">🎙️ جاوب صوتياً</button>
+        <button id="playMyAudioBtn" class="hidden">▶️ استمع لصوتي</button>
+      </div>
+
+      <div class="status" id="statusMsg">جاهز للتدريب. اضغط "استمع للسؤال" أو ابدأ التحدث.</div>
+
+      <textarea id="answerInput" rows="3" dir="ltr" placeholder="Schreiben Sie Ihre Antwort auf Deutsch oder sprechen Sie..."></textarea>
+
+      <div class="btn-row">
+        <button class="btn-success" id="checkBtn">✅ تصحيح وحفظ للمراجعة</button>
+        <button id="clearBtn">🗑️ مسح</button>
+      </div>
+
+      <div class="feedback" id="feedbackBox">
+        <div id="feedbackText"></div>
+        <div class="sample-ans" id="sampleAnswerBox"></div>
+      </div>
+    </div>
+
+    <div class="card nav-bar">
+      <button id="prevBtn">⬅️ السابق</button>
+      <input type="number" id="jumpInput" min="1" placeholder="رقم" style="width:80px; text-align:center;" />
+      <button id="jumpBtn">انتقال</button>
+      <button id="nextBtn">التالي ➡️</button>
+    </div>
+  </div>
+
+  <!-- قسم المراجعة -->
+  <div id="reviewSection" class="hidden">
+    <div class="card">
+      <h3 style="margin-top:0;">📅 أسئلة الأمس واليوم للمراجعة</h3>
+      <p style="color:var(--muted); font-size:0.9rem;">الأسئلة التي تدربت عليها تحفظ هنا تلقائياً لمراجعتها وتثبيتها.</p>
+      <div id="reviewList"></div>
+    </div>
+  </div>
+
+  <!-- قسم نقل التقدم -->
+  <div id="syncSection" class="hidden">
+    <div class="card">
+      <h3 style="margin-top:0;">🔄 نقل التقدم بين موبايلاتك بأمان</h3>
+      <p style="color:var(--muted); font-size:0.9rem;">
+        بدون الحاجة لتسجيل الدخول بإيميلك: انسخ كود التقدم من هذا الجهاز والصقه في جهازك الآخر.
+      </p>
+      <div class="btn-row">
+        <button class="btn-primary" id="exportBtn">📋 نسخ كود تقدمي</button>
+      </div>
+      <textarea id="syncDataBox" rows="4" dir="ltr" placeholder="الصق كود التقدم هنا لاستعادته..."></textarea>
+      <div class="btn-row">
+        <button class="btn-success" id="importBtn">📥 استيراد التقدم</button>
+      </div>
+      <div class="status" id="syncStatus"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  { id: 1, level: "B1.1", topic: "Alltag", de: "Wie verbringen Sie normalerweise Ihr Wochenende?", ar: "كيف تقضي عطلة نهاية الأسبوع عادةً؟", sample: "Am Wochenende schlafe ich meistens etwas länger, treffe mich mit Freunden im Café und mache einen Spaziergang im Park." },
+  { id: 2, level: "B1.1", topic: "Arbeit & Beruf", de: "Welche Eigenschaften sind für Ihren Traumberuf besonders wichtig?", ar: "ما الصفات المهمة بشكل خاص لوظيفة أحلامك؟", sample: "Für meinen Traumberuf sind Teamfähigkeit, Zuverlässigkeit und gute Kommunikationsfähigkeiten besonders wichtig." },
+  { id: 3, level: "B1.1", topic: "Gesundheit", de: "Was tun Sie im Alltag, um gesund und fit zu bleiben?", ar: "ماذا تفعل في حياتك اليومية لتبقى بصحة جيدة ولياقة؟", sample: "Ich versuche, mich gesund zu ernähren, trinke viel Wasser und gehe dreimal pro Woche joggen." },
+  { id: 4, level: "B1.2", topic: "Reisen", de: "Reisen Sie lieber allein oder in einer Gruppe? Begründen Sie Ihre Meinung.", ar: "هل تفضل السفر بمفردك أم في مجموعة؟ علل رأيك.", sample: "Ich reise lieber in einer kleinen Gruppe, weil man schöne Erlebnisse teilen kann und sich gegenseitig hilft." },
+  { id: 5, level: "B1.2", topic: "Medien", de: "Welche Vor- und Nachteile haben soziale Netzwerke Ihrer Meinung nach?", ar: "ما هي إيجابيات وسلبيات شبكات التواصل الاجتماعي برأيك؟", sample: "Einerseits kann man schnell Kontakt zu Freunden halten, andererseits verbringt man oft zu viel Zeit am Handy." },
+  { id: 6, level: "B1.2", topic: "Wohnen", de: "Möchten Sie lieber in der Großstadt oder auf dem Land wohnen? Warum?", ar: "هل تفضل السكن في المدينة الكبيرة أم في الريف؟ لماذا؟", sample: "Ich wohne lieber in der Stadt, weil die Verkehrsanbindung besser ist und es viele Arbeits- und Freizeitmöglichkeiten gibt." },
+  { id: 7, level: "B1.3", topic: "Umwelt", de: "Wie kann jeder Einzelne im Alltag einen Beitrag zum Umweltschutz leisten?", ar: "كيف يمكن لكل فرد في الحياة اليومية المساهمة في حماية البيئة؟", sample: "Jeder kann Müll trennen, weniger Plastik verwenden und öfter öffentliche Verkehrsmittel statt des Autos benutzen." },
+  { id: 8, level: "B1.3", topic: "Bildung", de: "Warum ist es heute wichtig, Fremdsprachen zu lernen?", ar: "لماذا من المهم اليوم تعلم اللغات الأجنبية؟", sample: "Fremdsprachen öffnen Türen auf dem Arbeitsmarkt und helfen dabei, andere Kulturen besser zu verstehen." },
+  { id: 9, level: "B1.1", topic: "Einkaufen", de: "Kaufen Sie lieber im Internet oder im Geschäft ein? Warum?", ar: "هل تفضل التسوق عبر الإنترنت أم في المتجر؟ لماذا؟", sample: "Kleidung kaufe ich lieber im Geschäft, weil ich sie dort direkt anprobieren kann." },
+  { id: 10, level: "B1.3", topic: "Gesellschaft", de: "Sollten Jugendliche mehr ehrenamtliche Arbeit leisten? Was denken Sie?", ar: "هل ينبغي للشباب القيام بالمزيد من العمل التطوعي؟ ما رأيك؟", sample: "Ja, ich finde ehrenamtliche Arbeit sehr sinnvoll, weil Jugendliche dadurch Verantwortung übernehmen und wertvolle Erfahrungen sammeln." }
+];
+
+let filtered = [...QUESTIONS];
+let currentIndex = 0;
+let showAr = false;
+let isRecording = false;
+let recognition = null;
+let mediaRecorder = null;
+let audioChunks = [];
+let lastAudioUrl = null;
+let historyData = JSON.parse(localStorage.getItem("b1_trainer_history") || "[]");
+
+const el = id => document.getElementById(id);
+
+function initTopics() {
+  const topics = [...new Set(QUESTIONS.map(q => q.topic))];
+  topics.forEach(t => {
+    const opt = document.createElement("option");
+    opt.value = t; opt.textContent = t;
+    el("topicFilter").appendChild(opt);
+  });
+}
+
+function populateVoices() {
+  if (!("speechSynthesis" in window)) return;
+  const voices = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith("de"));
+  const sel = el("voiceSelect");
+  sel.innerHTML = '<option value="auto">الصوت: تلقائي (ألماني)</option>';
+  voices.forEach((v, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = `${v.name} (${v.lang})`;
+    sel.appendChild(opt);
+  });
+}
+
+if ("speechSynthesis" in window) {
+  populateVoices();
+  speechSynthesis.onvoiceschanged = populateVoices;
+}
+
+function speakGerman(text) {
+  if (!("speechSynthesis" in window)) {
+    el("statusMsg").textContent = "⚠️ متصفحك لا يدعم النطق الصوتي المدمج. جرّب Chrome أو Safari.";
+    return;
+  }
+  speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = "de-DE";
+  utter.rate = parseFloat(el("speedSelect").value) || 1.0;
+  const deVoices = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith("de"));
+  const chosen = el("voiceSelect").value;
+  if (chosen !== "auto" && deVoices[chosen]) {
+    utter.voice = deVoices[chosen];
+  } else if (deVoices.length > 0) {
+    utter.voice = deVoices[0];
+  }
+  utter.onstart = () => el("statusMsg").textContent = "🔊 جاري قراءة السؤال بالألمانية...";
+  utter.onend = () => el("statusMsg").textContent = "✅ انتهت القراءة.";
+  speechSynthesis.speak(utter);
+}
+
+function renderQuestion() {
+  if (filtered.length === 0) {
+    el("questionText").textContent = "لا توجد أسئلة مطابقة للفلتر.";
+    return;
+  }
+  if (currentIndex >= filtered.length) currentIndex = 0;
+  if (currentIndex < 0) currentIndex = filtered.length - 1;
+  const q = filtered[currentIndex];
+  el("qCounter").textContent = `${currentIndex + 1} / ${filtered.length}`;
+  el("qLevel").textContent = q.level;
+  el("qTopic").textContent = q.topic;
+  el("questionText").textContent = q.de;
+  el("arabicTrans").textContent = q.ar;
+  el("arabicTrans").style.display = showAr ? "block" : "none";
+  el("feedbackBox").style.display = "none";
+  el("progressBadge").textContent = `المحفوظ: ${historyData.length}`;
+}
+
+function applyFilters() {
+  const lvl = el("levelFilter").value;
+  const top = el("topicFilter").value;
+  filtered = QUESTIONS.filter(q =>
+    (lvl === "ALL" || q.level === lvl) &&
+    (top === "ALL" || q.topic === top)
+  );
+  currentIndex = 0;
+  renderQuestion();
+}
+
+async function toggleRecording() {
+  if (isRecording) {
+    isRecording = false;
+    el("recordBtn").textContent = "🎙️ جاوب صوتياً";
+    el("recordBtn").className = "btn-warning";
+    if (recognition) { try { recognition.stop(); } catch(e){} }
+    if (mediaRecorder && mediaRecorder.state !== "inactive") { mediaRecorder.stop(); }
+    el("statusMsg").textContent = "⏹️ تم إيقاف التسجيل.";
+    return;
+  }
+
+  isRecording = true;
+  el("recordBtn").textContent = "⏹️ إيقاف التسجيل";
+  el("recordBtn").className = "btn-danger";
+  el("statusMsg").textContent = "🎙️ تحدث بالألمانية الآن...";
+
+  // 1. تسجيل الصوت الفعلي لإعادة السماع
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(audioChunks, { type: "audio/webm" });
+      if (lastAudioUrl) URL.revokeObjectURL(lastAudioUrl);
+      lastAudioUrl = URL.createObjectURL(blob);
+      el("playMyAudioBtn").classList.remove("hidden");
+      stream.getTracks().forEach(t => t.stop());
+    };
+    mediaRecorder.start();
+  } catch (err) {
+    el("statusMsg").textContent = "⚠️ تعذر الوصول للميكروفون. تأكد من منح الإذن في المتصفح.";
+  }
+
+  // 2. تحويل الكلام لنص
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SpeechRec) {
+    recognition = new SpeechRec();
+    recognition.lang = "de-DE";
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    let finalTranscript = el("answerInput").value ? el("answerInput").value + " " : "";
+    recognition.onresult = event => {
+      let interim = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        if (event.results[i].isFinal) {
+          finalTranscript += event.results[i][0].transcript + " ";
+        } else {
+          interim += event.results[i][0].transcript;
+        }
+      }
+      el("answerInput").value = (finalTranscript + interim).trim();
+    };
+    recognition.onerror = () => {};
+    try { recognition.start(); } catch(e){}
+  } else {
+    el("statusMsg").textContent = "🎙️ تم تسجيل صوتك (التحويل التلقائي للنص غير مدعوم في هذا المتصفح، يمكنك الكتابة يدوياً).";
+  }
+}
+
+function checkAnswer() {
+  const ans = el("answerInput").value.trim();
+  const q = filtered[currentIndex];
+  if (!ans) {
+    el("statusMsg").textContent = "⚠️ اكتب إجابتك أو سجلها أولاً.";
+    return;
+  }
+  const words = ans.split(/\s+/).length;
+  let note = words < 5
+    ? "⚠️ إجابتك قصيرة جداً لمستوى B1. حاول إضافة سبب باستخدام (weil / deshalb)."
+    : "✅ طول ممتاز لمستوى B1! قارن صياغتك بالإجابة النموذجية بالأسفل:";
+
+  el("feedbackText").innerHTML = `<strong>تقييم سريع:</strong> ${note}`;
+  el("sampleAnswerBox").innerHTML = `<strong>إجابة نموذجية B1:</strong><br>${q.sample}`;
+  el("feedbackBox").style.display = "block";
+
+  const today = new Date().toISOString().slice(0, 10);
+  historyData = historyData.filter(item => item.id !== q.id);
+  historyData.unshift({ id: q.id, de: q.de, userAns: ans, sample: q.sample, date: today });
+  localStorage.setItem("b1_trainer_history", JSON.stringify(historyData));
+  el("progressBadge").textContent = `المحفوظ: ${historyData.length}`;
+}
+
+function renderReview() {
+  const box = el("reviewList");
+  if (historyData.length === 0) {
+    box.innerHTML = '<p style="color:var(--muted);">لم تحفظ أي إجابات بعد. تدرب على سؤال واضغط "تصحيح وحفظ للمراجعة".</p>';
+    return;
+  }
+  box.innerHTML = historyData.map(item => `
+    <div class="review-item">
+      <div style="font-size:0.8rem; color:#60a5fa;">📅 ${item.date}</div>
+      <div dir="ltr" style="font-weight:700; margin:4px 0;">${item.de}</div>
+      <div dir="ltr" style="color:#cbd5e1; font-size:0.9rem;">إجابتك: ${item.userAns}</div>
+      <div dir="ltr" style="color:#34d399; font-size:0.88rem; margin-top:4px;">النموذج: ${item.sample}</div>
+    </div>
+  `).join("");
+}
+
+function switchTab(tab) {
+  ["trainSection", "reviewSection", "syncSection"].forEach(id => el(id).classList.add("hidden"));
+  ["tabTrainBtn", "tabReviewBtn", "tabSyncBtn"].forEach(id => el(id).classList.remove("active"));
+  if (tab === "train") {
+    el("trainSection").classList.remove("hidden");
+    el("tabTrainBtn").classList.add("active");
+  } else if (tab === "review") {
+    el("reviewSection").classList.remove("hidden");
+    el("tabReviewBtn").classList.add("active");
+    renderReview();
+  } else {
+    el("syncSection").classList.remove("hidden");
+    el("tabSyncBtn").classList.add("active");
+  }
+}
+
+el("tabTrainBtn").onclick = () => switchTab("train");
+el("tabReviewBtn").onclick = () => switchTab("review");
+el("tabSyncBtn").onclick = () => switchTab("sync");
+el("levelFilter").onchange = applyFilters;
+el("topicFilter").onchange = applyFilters;
+el("speakBtn").onclick = () => speakGerman(filtered[currentIndex].de);
+el("toggleArBtn").onclick = () => {
+  showAr = !showAr;
+  el("arabicTrans").style.display = showAr ? "block" : "none";
+  el("toggleArBtn").textContent = showAr ? "🙈 إخفاء الترجمة" : "👁️ إظهار الترجمة";
+};
+el("recordBtn").onclick = toggleRecording;
+el("playMyAudioBtn").onclick = () => {
+  if (lastAudioUrl) new Audio(lastAudioUrl).play();
+};
+el("checkBtn").onclick = checkAnswer;
+el("clearBtn").onclick = () => {
+  el("answerInput").value = "";
+  el("feedbackBox").style.display = "none";
+};
+el("prevBtn").onclick = () => { currentIndex--; el("answerInput").value = ""; renderQuestion(); };
+el("nextBtn").onclick = () => { currentIndex++; el("answerInput").value = ""; renderQuestion(); };
+el("jumpBtn").onclick = () => {
+  const n = parseInt(el("jumpInput").value, 10);
+  if (n >= 1 && n <= filtered.length) {
+    currentIndex = n - 1;
+    el("answerInput").value = "";
+    renderQuestion();
+  }
+};
+el("exportBtn").onclick = () => {
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(historyData))));
+  el("syncDataBox").value = code;
+  navigator.clipboard?.writeText(code);
+  el("syncStatus").textContent = "✅ تم توليد ونسخ كود التقدم! الصقه في موبايلك الثاني.";
+};
+el("importBtn").onclick = () => {
+  try {
+    const raw = el("syncDataBox").value.trim();
+    const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
+    if (Array.isArray(parsed)) {
+      historyData = parsed;
+      localStorage.setItem("b1_trainer_history", JSON.stringify(historyData));
+      el("progressBadge").textContent = `المحفوظ: ${historyData.length}`;
+      el("syncStatus").textContent = `✅ تم استيراد ${historyData.length} سؤال بنجاح!`;
+    }
+  } catch (e) {
+    el("syncStatus").textContent = "❌ الكود غير صحيح، تأكد من نسخه كاملاً.";
+  }
+};
+
+initTopics();
+renderQuestion();
+</script>
+</body>
+</html>
+ 
